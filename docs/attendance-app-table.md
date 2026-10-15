@@ -9,7 +9,7 @@
 | email_verified_at | TIMESTAMP | - | メールアドレスが登録された日時 |
 | password | VARCHAR(255) | NOT NULL | ユーザーのパスワード |
 | remember_token | VARCHAR(100) | - | ログイン状態保持用のトークン |
-| is_admin | BOOLEAN | NOT NULL | 管理者かどうか（デフォルト値はfalse） |
+| admin_status | BOOLEAN | NOT NULL | 管理者かどうか（デフォルト値はfalse） |
 | created_at | TIMESTAMP | - | ユーザー情報が登録された日時 |
 | updated_at | TIMESTAMP | - | ユーザー情報が編集された日時 |
 
@@ -42,6 +42,7 @@
 | user_id | BIGINT | NOT NULL, Foreign KEY | 勤怠を申請するユーザー |
 | attendance_record_id | BIGINT | NOT NULL, Foreign KEY | 申請する勤怠記録 |
 | status | TINYINT | NOT NULL | 申請状況（1:承認待ち，2:承認済み） |
+| date | DATE | NOT NULL | 申請する勤怠の日にち |
 | new_clock_in | TIME | NOT NULL | 出勤時刻の申請 |
 | new_clock_out | TIME | NOT NULL | 退勤時刻の申請 |
 | comment | TEXT | NOT NULL | 備考（申請の理由） |
