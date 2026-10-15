@@ -54,7 +54,6 @@ class User extends Authenticatable
         return $this->hasMany(AttendanceCorrectRequest::class);
     }
 
-
     // 本日の勤怠レコードを取得するヘルパー
     public function todayAttendanceRecord()
     {
