@@ -15,7 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('attendance_record_id')->constrained()->cascadeOnDelete();
-            $table->unsignedTinyInteger('status');
+            $table->unsignedTinyInteger('status')->default(1);
+            $table->date('date');
             $table->time('new_clock_in');
             $table->time('new_clock_out');
             $table->text('comment');

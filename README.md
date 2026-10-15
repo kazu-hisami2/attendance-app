@@ -16,7 +16,7 @@ erDiagram
     direction LR
     users ||--o{ attendance_records : "has many"
     users ||--o{ attendance_correct_requests : "has many"
-    attendance_records ||--o{ breaks : "has many"
+    attendance_records ||--o{ attendance_breaks : "has many"
     attendance_records ||--o| attendance_correct_requests : "belongs to"
     attendance_correct_requests ||--o{ proposal_breaks : "has many"
 
@@ -39,11 +39,13 @@ erDiagram
         time clock_in
         time clock_out
         text comment
+        time total_time
+        time total_break_time
         timestamp created_at
         timestamp updated_at
     }
 
-    breaks {
+    attendance_breaks {
         bigint_unsigned id PK
         bigint_unsigned attendance_record_id FK
         time break_in
