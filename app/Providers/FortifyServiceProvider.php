@@ -13,7 +13,6 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\LoginResponse;
-use Laravel\Fortify\Contracts\LogoutResponse;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -59,25 +58,6 @@ class FortifyServiceProvider extends ServiceProvider
                     }
 
                     return redirect()->intended('/attendance');
-                }
-            };
-        });
-
-        // ログアウト後の分岐
-        $this->app->singleton(LogoutResponse::class, function () {
-            return new class implements LogoutResponse
-            {
-                public function toResponse($request)
-                {
-                    $path = parse_url(url()->previous(), PHP_URL_PATH);
-
-                    // 管理者ページ（/admin/...）からログアウトした場合は管理者ログインへ
-                    if ($path && str_contains($path, 'admin')) {
-                        return redirect('/admin/login');
-                    }
-
-                    // 一般ユーザーの場合は一般用ログインへ
-                    return redirect('/login');
                 }
             };
         });
