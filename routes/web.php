@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AttendanceRecordController;
+use App\Http\Controllers\StampCorrectRequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +16,13 @@ Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])
 
 // スタッフページ用ルート
 Route::middleware('auth')->group(function () {
-    Route::get('/attendance', fn () => '勤怠登録（準備中）');
+    Route::get('/attendance', [AttendanceRecordController::class, 'clockView'])->name('attendance.clockView');
+    Route::post('/attendance', [AttendanceRecordController::class, 'clock'])->name('attendance.clock');
+    Route::get('/attendance/list', [AttendanceRecordController::class, 'index'])->name('attendance.index');
+    Route::get('/attendance/{id}', [AttendanceRecordController::class, 'show'])->name('attendance.show');
+    Route::post('/attendance/{id}', [StampCorrectRequestController::class, 'store'])->name('correction.store');
+    Route::get('/stamp_correction_request/list', [StampCorrectRequestController::class, 'index'])->name('staff-correction.index');
+    Route::get('/application/{id}', [StampCorrectRequestController::class, 'show'])->name('staff-correction.show');
 
     // ログアウト後のページ遷移
     Route::get('/', function () {

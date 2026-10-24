@@ -83,6 +83,6 @@ class User extends Authenticatable
             return '休憩中';
         }
 
-        return '勤務中';
+        return '出勤中';
     }
 }

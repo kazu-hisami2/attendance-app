@@ -3,11 +3,26 @@
 ## 環境構築
 
 #### Docerビルド
+1. 
 
+2. 
 #### Laravel環境構築
+1. 
+
+2. 
+
+3. 
+
+4. 
+
+5. 
+
+6. 
 
 ## 使用技術（実行環境）
-
+- PHP 8.1
+- Laravel 10.10
+- MySQL 8.4
 
 ## ER図
 
@@ -59,6 +74,7 @@ erDiagram
         bigint_unsigned user_id FK
         bigint_unsigned attendance_record_id FK
         tinyint_unsigned status
+        date date
         time new_clock_in
         time new_clock_out
         text comment
