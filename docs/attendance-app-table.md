@@ -35,7 +35,7 @@
 | created_at | TIMESTAMP | - | 休憩記録が登録された日時 |
 | updated_at | TIMESTAMP | - | 休憩記録が編集された日時 |
 
-#### attendance_correct_requestsテーブル
+#### applicationsテーブル
 | カラム名 | データ型 | 制約 | 説明 |
 | :-: | :-: | :-: | :-: |
 | id | BIGINT | PRIMARY KEY, AUTO_INCREMENT | 申請を区別するための番号 |
@@ -49,11 +49,11 @@
 | created_at | TIMESTAMP | - | 勤怠申請が送られた日時 |
 | updated_at | TIMESTAMP | - | 勤怠申請が更新された日時 |
 
-#### proposal_breaksテーブル
+#### applicationsテーブル
 | カラム名 | データ型 | 制約 | 説明 |
 | :-: | :-: | :-: | :-: |
 | id | BIGINT | PRIMARY KEY, AUTO_INCREMENT | 申請の休憩記録を区別するための番号 |
-| attendance_correct_id | BIGINT | NOT NULL, Foreign KEY | 休憩記録が属する勤怠申請 |
+| attendance_correction_id | BIGINT | NOT NULL, Foreign KEY | 休憩記録が属する勤怠申請 |
 | break_in | TIME | NOT NULL | 休憩開始時刻 |
 | break_out | TIME | NOT NULL | 休憩終了時刻 |
 | created_at | TIMESTAMP | - | 休憩申請が登録された日時 |

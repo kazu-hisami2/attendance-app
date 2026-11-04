@@ -30,10 +30,10 @@
 erDiagram
     direction LR
     users ||--o{ attendance_records : "has many"
-    users ||--o{ attendance_correct_requests : "has many"
+    users ||--o{ applications : "has many"
     attendance_records ||--o{ attendance_breaks : "has many"
-    attendance_records ||--o| attendance_correct_requests : "belongs to"
-    attendance_correct_requests ||--o{ proposal_breaks : "has many"
+    attendance_records ||--o| applications : "belongs to"
+    applications ||--o{ applications : "has many"
 
     users {
         bigint_unsigned id PK
@@ -69,7 +69,7 @@ erDiagram
         timestamp updated_at
     }
 
-    attendance_correct_requests {
+    applications {
         bigint_unsigned id PK
         bigint_unsigned user_id FK
         bigint_unsigned attendance_record_id FK
@@ -82,7 +82,7 @@ erDiagram
         timestamp updated_at
     }
 
-    proposal_breaks {
+    applications {
         bigint_unsigned id PK
         bigint_unsigned attendance_correnct_request_id FK
         time break_in

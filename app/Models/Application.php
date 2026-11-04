@@ -6,7 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class AttendanceCorrectRequest extends Model
+class Application extends Model
 {
     use HasFactory;
 
@@ -50,6 +50,28 @@ class AttendanceCorrectRequest extends Model
         };
     }
 
+    /*
+    ** 申請日時のアクセサ
+    */
+    public function getApplicationDateAttribute(): string
+    {
+        return $this->created_at;
+    }
+
+    /*
+    ** 出退勤をH:i形式にするアクセサ
+    */
+    public function getNewClockInAttribute($value): string
+    {
+        return $value ? substr($value, 0, 5) : null;
+    }
+
+    public function getNewClockOutAttribute($value): string
+    {
+        return $value ? substr($value, 0, 5) : null;
+    }
+
+    // 勤怠一覧の配列整形ヘルパー
     public static function getFormattedApplications(int $userId): array
     {
         return self::where('user_id', $userId)
@@ -61,10 +83,9 @@ class AttendanceCorrectRequest extends Model
                     'approval_status' => $app->approval_status,
                     'date' => Carbon::parse($app->new_date)->format('n月j日'),
                     'comment' => $app->comment,
-                    'application_date' => Carbon::parse($app->created_at)->format('Y/m/d H:i'),
+                    'application_date' => Carbon::parse($app->application_date)->format('Y/m/d H:i'),
                 ];
-            })
-            ->toArray();
+            })->toArray();
     }
 
     // 申請詳細のフォーマッタ
@@ -74,8 +95,8 @@ class AttendanceCorrectRequest extends Model
             'id' => $this->id,
             'year' => Carbon::parse($this->new_date)->format('Y年'),
             'date' => Carbon::parse($this->new_date)->format('m月d日'),
-            'clock_in' => $this->new_clock_in ? Carbon::parse($this->new_clock_in)->format('H:i') : '',
-            'clock_out' => $this->new_clock_out ? Carbon::parse($this->new_clock_out)->format('H:i') : '',
+            'clock_in' => $this->new_clock_in,
+            'clock_out' => $this->new_clock_out,
             'comment' => $this->comment,
 
             // 提案された休憩データ

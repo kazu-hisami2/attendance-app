@@ -54,10 +54,10 @@ class FortifyServiceProvider extends ServiceProvider
                 {
                     // ログインしたユーザーが管理者（admin_statusがtrue）かどうかで分岐
                     if ($request->user() && $request->user()->admin_status) {
-                        return redirect()->intended('/admin/attendance/list');
+                        return redirect()->route('admin.index');
                     }
 
-                    return redirect()->intended('/attendance');
+                    return redirect()->route('attendance.clockView');
                 }
             };
         });
@@ -69,6 +69,11 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::loginView(function () {
             return view('user.user-login');
+        });
+
+        // メール認証誘導ビュー
+        Fortify::verifyEmailView(function () {
+            return view('auth.verify-email');
         });
     }
 }

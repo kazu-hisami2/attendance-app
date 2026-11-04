@@ -2,38 +2,37 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreAttendanceCorrectRequest;
-use App\Models\AttendanceCorrectRequest;
+use App\Http\Requests\AttendanceRequest;
+use App\Models\Application;
 use App\Models\AttendanceRecord;
 use App\Models\ProposalBreak;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class StampCorrectRequestController extends Controller
+class StampCorrectionRequestController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
 
-        $formattedApplications = AttendanceCorrectRequest::getFormattedApplications($user->id);
+        // 管理者ならばすべての申請を取得
+        if ($user->admin_status) {
+            $applications = Application::with(['user', 'attendanceRecord'])->get();
+
+            return view('admin.admin-application-list', compact('applications'));
+        }
+
+        $formattedApplications = Application::getFormattedApplications($user->id);
 
         return view('user.user-application-list', compact('user', 'formattedApplications'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    public function store(StoreAttendanceCorrectRequest $request, $id)
+    public function store(AttendanceRequest $request, string $id)
     {
         $attendanceRecord = AttendanceRecord::where('user_id', Auth::id())
             ->findOrFail($id);
 
-        $correctRequest = AttendanceCorrectRequest::create([
+        $correctRequest = Application::create([
             'attendance_record_id' => $attendanceRecord->id,
             'user_id' => Auth::id(),
             'new_date' => $attendanceRecord->date,
@@ -55,7 +54,7 @@ class StampCorrectRequestController extends Controller
             }
 
             ProposalBreak::create([
-                'attendance_correct_request_id' => $correctRequest->id,
+                'application_id' => $correctRequest->id,
                 'break_in' => $breakIn,
                 'break_out' => $breakOut,
             ]);
@@ -65,13 +64,10 @@ class StampCorrectRequestController extends Controller
         return redirect()->route('attendance.show', $id);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show($id)
+    public function show(string $id)
     {
         // ログインユーザー自身の申請であることを保証しつつ、関連データと一緒に取得
-        $application = AttendanceCorrectRequest::with(['proposalBreaks', 'attendanceRecord'])
+        $application = Application::with(['proposalBreaks', 'attendanceRecord'])
             ->where('user_id', Auth::id())
             ->findOrFail($id);
 
@@ -81,27 +77,29 @@ class StampCorrectRequestController extends Controller
         return view('user.user-detail', compact('data', 'user'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function adminShow(string $id)
     {
-        //
+        $application = Application::where('id', $id)->findOrFail($id);
+        $user = $application->user;
+
+        return view('admin.admin-application-detail', compact(['application', 'user']));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function approve(Request $request, string $id)
     {
-        //
-    }
+        $application = Application::findOrFail($id);
+        $attendance = $application->attendanceRecord;
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        // 申請のステータスを承認済みに変更
+        $application->update(['status' => 2]);
+
+        $attendance->updateWithBreaks([
+            'date' => $application->new_date,
+            'clock_in' => $application->new_clock_in,
+            'clock_out' => $application->new_clock_out,
+            'comment' => $application->comment,
+        ], $request->all());
+
+        return redirect()->route('applications.index');
     }
 }

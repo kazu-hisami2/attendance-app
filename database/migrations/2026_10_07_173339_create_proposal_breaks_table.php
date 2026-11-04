@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('proposal_breaks', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('attendance_correct_request_id')
-                ->constrained('attendance_correct_requests')
+            $table->foreignId('application_id')
+                ->constrained('applications')
                 ->cascadeOnDelete();
             $table->time('break_in');
             $table->time('break_out');
@@ -27,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('proposal_breaks');
+        Schema::dropIfExists('applications');
     }
 };
