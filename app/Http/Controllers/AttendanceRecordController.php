@@ -57,11 +57,14 @@ class AttendanceRecordController extends Controller
                 break;
 
             case 'clock_out':
-                $clockOutTime = $now;
-                $attendance->clock_out = $clockOutTime;
-                $attendance->total_break_time = $attendance->calculateTotalBreakTime();
-                $attendance->total_time = $attendance->calculateTotalTime($clockOutTime);
-                $attendance->save();
+                $attendance->update(['clock_out' => $now]);
+                $breakTime = $attendance->calculateTotalBreakTime();
+                $totalTime = $attendance->calculateTotalTime();
+
+                $attendance->update([
+                    'total_break_time' => $breakTime,
+                    'total_time' => $totalTime,
+                ]);
                 break;
         }
 
@@ -86,9 +89,9 @@ class AttendanceRecordController extends Controller
         ));
     }
 
-    public function show($id)
+    public function show(string $id)
     {
-        $attendanceRecord = AttendanceRecord::with(['attendanceBreaks', 'attendanceCorrectRequests'])
+        $attendanceRecord = AttendanceRecord::with(['attendanceBreaks', 'applications'])
             ->where('user_id', Auth::id())
             ->findOrFail($id);
 
@@ -96,5 +99,12 @@ class AttendanceRecordController extends Controller
         $user = Auth::user();
 
         return view('user.user-detail', compact('data', 'user'));
+    }
+
+    public function report()
+    {
+        $data = AttendanceRecord::getReportData(Auth::id());
+
+        return view('reports.index', $data);
     }
 }
