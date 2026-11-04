@@ -42,7 +42,6 @@ class AdminController extends Controller
     {
         $attendance = AttendanceRecord::findOrFail($id);
 
-        // モデル側の共通メソッドを呼ぶだけ！
         $attendance->updateWithBreaks([
             'clock_in' => $request->input('new_clock_in'),
             'clock_out' => $request->input('new_clock_out'),
