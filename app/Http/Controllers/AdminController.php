@@ -48,6 +48,13 @@ class AdminController extends Controller
             'comment' => $request->input('comment'),
         ], $request->all());
 
+        $attendance->load('attendanceBreaks');
+
+        $attendance->update([
+            'total_break_time' => $attendance->calculateTotalBreakTime(),
+            'total_time' => $attendance->calculateTotalTime(),
+        ]);
+
         return redirect()->route('attendance.show', $id);
     }
 }
