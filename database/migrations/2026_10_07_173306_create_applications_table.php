@@ -19,7 +19,7 @@ return new class extends Migration
             $table->date('new_date');
             $table->time('new_clock_in');
             $table->time('new_clock_out');
-            $table->text('comment');
+            $table->string('comment');
             $table->timestamps();
         });
     }
