@@ -49,7 +49,7 @@ class AttendanceRequest extends FormRequest
                 'before:new_clock_out',
             ],
 
-            'comment' => ['required'],
+            'comment' => ['required', 'string', 'max:255'],
         ];
     }
 
@@ -69,6 +69,7 @@ class AttendanceRequest extends FormRequest
 
             // 備考欄が未入力の場合
             'comment.required' => '備考を記入してください',
+            'comment.max' => '備考は255文字以内で記入してください',
 
             // --- その他 ---
             'new_clock_in.required' => '出勤時間を入力してください',

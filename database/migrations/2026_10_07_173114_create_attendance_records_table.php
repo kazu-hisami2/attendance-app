@@ -17,7 +17,7 @@ return new class extends Migration
             $table->date('date');
             $table->time('clock_in');
             $table->time('clock_out')->nullable();
-            $table->text('comment')->nullable();
+            $table->string('comment')->nullable();
             $table->time('total_time')->nullable();
             $table->time('total_break_time')->nullable();
             $table->timestamps();
