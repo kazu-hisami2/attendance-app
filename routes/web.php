@@ -14,9 +14,10 @@ use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 // 管理者ログインのルーティング
 Route::get('/admin/login', function () {
     return view('admin.admin-login');
-})->middleware('guest');
+})->middleware('guest')->name('admin.login');
 Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])
-    ->middleware(config('fortify.middleware', 'web'));
+    ->middleware(config('fortify.middleware', 'web'))
+    ->name('admin.login');
 
 // スタッフページ用ルート
 Route::middleware(['auth', 'verified'])->group(function () {
