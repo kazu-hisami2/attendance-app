@@ -13,7 +13,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class AttendanceRecordController extends Controller
 {
-    public function index(IndexAttendanceRecordRequest $request):AnonymousResourceCollection
+    public function index(IndexAttendanceRecordRequest $request): AnonymousResourceCollection
     {
         $perPage = $request->input('per_page', 20);
 
@@ -29,11 +29,11 @@ class AttendanceRecordController extends Controller
             })
             ->latest('date')
             ->paginate($perPage);
-        
+
         return AttendanceRecordResource::collection($attendanceRecords);
     }
 
-    public function store(StoreAttendanceRecordRequest $request):JsonResponse
+    public function store(StoreAttendanceRecordRequest $request): JsonResponse
     {
         $validated = $request->validated();
         $attendanceRecord = $request->user()->attendanceRecords()->create($validated);
@@ -44,6 +44,7 @@ class AttendanceRecordController extends Controller
             'total_break_time' => $breakTime,
             'total_time' => $totalTime,
         ]);
+
         return (new AttendanceRecordResource($attendanceRecord))
             ->response()
             ->setStatusCode(201);
@@ -52,14 +53,14 @@ class AttendanceRecordController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(AttendanceRecord $attendanceRecord):AttendanceRecordResource
+    public function show(AttendanceRecord $attendanceRecord): AttendanceRecordResource
     {
-        $attendanceRecord->load(['user','attendanceBreaks', 'applications']);
+        $attendanceRecord->load(['user', 'attendanceBreaks', 'applications']);
 
         return new AttendanceRecordResource($attendanceRecord);
     }
 
-    public function update(UpdateAttendanceRecordRequest $request, AttendanceRecord $attendanceRecord):JsonResponse
+    public function update(UpdateAttendanceRecordRequest $request, AttendanceRecord $attendanceRecord): JsonResponse
     {
         $this->authorize('update', $attendanceRecord);
         $validated = $request->validated();
@@ -71,6 +72,7 @@ class AttendanceRecordController extends Controller
             'total_break_time' => $breakTime,
             'total_time' => $totalTime,
         ]);
+
         return (new AttendanceRecordResource($attendanceRecord))
             ->response()
             ->setStatusCode(200);
@@ -80,6 +82,7 @@ class AttendanceRecordController extends Controller
     {
         $this->authorize('delete', $attendanceRecord);
         $attendanceRecord->delete();
+
         return response()->noContent();
     }
 }

@@ -7,9 +7,10 @@ use App\Models\AttendanceRecord;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+
 class AttendanceRecordSeeder extends Seeder
 {
-public function run(): void
+    public function run(): void
     {
         $user1 = User::where('email', 'user1@example.com')->first();
         $user2 = User::where('email', 'user2@example.com')->first();
@@ -45,10 +46,10 @@ public function run(): void
         $currentMonthDate = $now->copy()->startOfMonth();
         $patterns = array_merge(
             array_fill(0, 10, ['in' => '09:00:00', 'out' => '18:00:00', 'total' => '08:00:00']),
-            array_fill(0, 3,  ['in' => '09:00:00', 'out' => '20:00:00', 'total' => '10:00:00']),
-            array_fill(0, 2,  ['in' => '09:30:00', 'out' => '18:00:00', 'total' => '07:30:00']),
-            array_fill(0, 1,  ['in' => '09:00:00', 'out' => '17:00:00', 'total' => '07:00:00']),
-            array_fill(0, 1,  ['in' => '08:00:00', 'out' => '21:00:00', 'total' => '12:00:00'])
+            array_fill(0, 3, ['in' => '09:00:00', 'out' => '20:00:00', 'total' => '10:00:00']),
+            array_fill(0, 2, ['in' => '09:30:00', 'out' => '18:00:00', 'total' => '07:30:00']),
+            array_fill(0, 1, ['in' => '09:00:00', 'out' => '17:00:00', 'total' => '07:00:00']),
+            array_fill(0, 1, ['in' => '08:00:00', 'out' => '21:00:00', 'total' => '12:00:00'])
         );
 
         shuffle($patterns); // 日付の偏りをなくすためにシャッフル

@@ -24,7 +24,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/attendance', [AttendanceRecordController::class, 'clockView'])->name('attendance.clockView');
     Route::post('/attendance', [AttendanceRecordController::class, 'clock'])->name('attendance.clock');
     Route::get('/attendance/list', [AttendanceRecordController::class, 'index'])->name('attendance.index');
-    Route::get('/attendance/report',[AttendanceRecordController::class,'report'])->name('staff.report');
+    Route::get('/attendance/report', [AttendanceRecordController::class, 'report'])->name('staff.report');
     Route::get('/attendance/{id}', ShowAttendanceAction::class)->name('attendance.show');
     Route::post('/attendance/{id}', SubmitAttendanceAction::class)->name('attendance.submit');
     Route::get('/stamp_correction_request/list', [StampCorrectionRequestController::class, 'index'])->name('applications.index');

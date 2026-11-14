@@ -2,12 +2,11 @@
 
 namespace App\Policies;
 
-use App\Models\User;
 use App\Models\AttendanceRecord;
+use App\Models\User;
 
 class AttendanceRecordPolicy
 {
-
     public function before(User $user, $ability)
     {
         // 管理者は全てのアクションを許可
