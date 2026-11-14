@@ -14,16 +14,17 @@ use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 // 管理者ログインのルーティング
 Route::get('/admin/login', function () {
     return view('admin.admin-login');
-})->middleware('guest');
+})->middleware('guest')->name('admin.login');
 Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])
-    ->middleware(config('fortify.middleware', 'web'));
+    ->middleware(config('fortify.middleware', 'web'))
+    ->name('admin.login');
 
 // スタッフページ用ルート
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/attendance', [AttendanceRecordController::class, 'clockView'])->name('attendance.clockView');
     Route::post('/attendance', [AttendanceRecordController::class, 'clock'])->name('attendance.clock');
     Route::get('/attendance/list', [AttendanceRecordController::class, 'index'])->name('attendance.index');
-    Route::get('/attendance/report',[AttendanceRecordController::class,'report'])->name('staff.report');
+    Route::get('/attendance/report', [AttendanceRecordController::class, 'report'])->name('staff.report');
     Route::get('/attendance/{id}', ShowAttendanceAction::class)->name('attendance.show');
     Route::post('/attendance/{id}', SubmitAttendanceAction::class)->name('attendance.submit');
     Route::get('/stamp_correction_request/list', [StampCorrectionRequestController::class, 'index'])->name('applications.index');

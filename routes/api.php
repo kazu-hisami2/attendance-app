@@ -1,15 +1,15 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AttendanceRecordController;
 use App\Http\Controllers\Api\V1\AuthController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/v1/attendance-records',[AttendanceRecordController::class,'index']);
-Route::get('/v1/attendance-records/{attendanceRecord}',[AttendanceRecordController::class,'show']);
+Route::get('/v1/attendance-records', [AttendanceRecordController::class, 'index']);
+Route::get('/v1/attendance-records/{attendanceRecord}', [AttendanceRecordController::class, 'show']);
 
 // ログイン認証（トークン生成）
-Route::post('/v1/login',[AuthController::class,'login']);
+Route::post('/v1/login', [AuthController::class, 'login']);
 
 // sanctum認証ルート
 Route::middleware('auth:sanctum')->group(function () {
