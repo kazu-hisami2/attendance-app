@@ -57,6 +57,28 @@ class StampCorrectRequestControllerTest extends TestCase
     }
 
     /** @test */
+    public function 休憩終了時間が退勤時間より後になっている場合、エラーメッセージが表示される(): void
+    {
+        $user = User::factory()->create();
+        $attendance = AttendanceRecord::factory()->create([
+            'user_id' => $user->id,
+        ]);
+
+        // 不正な時間（休憩開始が退勤より後）で修正リクエストを送信
+        $response = $this->actingAs($user)->post(route('attendance.submit', $attendance->id), [
+            'new_clock_in' => '09:00',
+            'new_clock_out' => '18:00',
+            'comment' => '修正の理由テスト',
+            'new_break_in' => ['12:00'],
+            'new_break_out' => ['19:00'],
+        ]);
+
+        $response->assertInvalid([
+            'new_break_out.0' => '休憩時間もしくは退勤時間が不適切な値です',
+        ]);
+    }
+
+    /** @test */
     public function 備考欄が未入力の場合のエラーメッセージが表示される(): void
     {
         $user = User::factory()->create();
