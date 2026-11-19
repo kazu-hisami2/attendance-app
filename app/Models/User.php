@@ -58,7 +58,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function todayAttendanceRecord()
     {
         return $this->attendanceRecords()
-            ->where('date', Carbon::today()->toDateString())
+            ->whereDate('date', Carbon::today())
             ->first();
     }
 

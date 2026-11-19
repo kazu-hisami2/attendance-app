@@ -16,6 +16,6 @@ class SubmitAttendanceAction extends Controller
             return app(AdminController::class)->update($request, $id);
         }
 
-        return app(StampCorrectionRequestController::class)->store($request, $id);
+        return app(StampCorrectRequestController::class)->store($request, $id);
     }
 }

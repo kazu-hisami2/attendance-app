@@ -27,7 +27,7 @@ class AttendanceRecordController extends Controller
         $date = Carbon::now()->format('Y-m-d');
         $action = $request->input('action');
         $attendance = AttendanceRecord::where('user_id', $user->id)
-            ->where('date', $date)
+            ->whereDate('date', $date)
             ->first();
 
         switch ($action) {
@@ -57,13 +57,11 @@ class AttendanceRecordController extends Controller
                 break;
 
             case 'clock_out':
-                $attendance->update(['clock_out' => $now]);
-                $breakTime = $attendance->calculateTotalBreakTime();
-                $totalTime = $attendance->calculateTotalTime();
-
+                $attendance->clock_out = $now;
                 $attendance->update([
-                    'total_break_time' => $breakTime,
-                    'total_time' => $totalTime,
+                    'clock_out' => $now,
+                    'total_break_time' => $attendance->total_break_time,
+                    'total_time' => $attendance->total_time,
                 ]);
                 break;
         }

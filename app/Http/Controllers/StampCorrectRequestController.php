@@ -9,7 +9,7 @@ use App\Models\ProposalBreak;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class StampCorrectionRequestController extends Controller
+class StampCorrectRequestController extends Controller
 {
     public function index()
     {
