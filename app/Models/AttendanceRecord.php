@@ -53,6 +53,27 @@ class AttendanceRecord extends Model
         return $totalSeconds;
     }
 
+    // 1日の休憩時間のフォーマッタ
+    public function calculateTotalBreakTime()
+    {
+        return gmdate('H:i:s', $this->calculateTotalBreakSeconds());
+    }
+
+    // 1日の勤務時間の計算ヘルパー
+    public function calculateTotalTime()
+    {
+        if (! $this->clock_out) {
+            return '00:00:00';
+        }
+
+        $workSeconds = Carbon::parse($this->clock_in)
+            ->diffInSeconds(Carbon::parse($this->clock_out));
+
+        $netSeconds = max(0, $workSeconds - $this->calculateTotalBreakSeconds());
+
+        return gmdate('H:i:s', $netSeconds);
+    }
+
     // 1日の休憩時間のフォーマッタ（退勤前でも動的に計算できるようにする）
     public function getTotalBreakTimeAttribute($value)
     {
@@ -73,7 +94,7 @@ class AttendanceRecord extends Model
         }
 
         if (! $this->clock_in || ! $this->clock_out) {
-            return '00:00:00'; // 退勤前は0、もしくは現在時刻までの仮計算など要件に合わせて
+            return '00:00:00';
         }
 
         $workSeconds = Carbon::parse($this->clock_in)

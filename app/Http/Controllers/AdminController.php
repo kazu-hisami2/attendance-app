@@ -17,7 +17,7 @@ class AdminController extends Controller
         $nextDay = $date->copy()->addDay()->format('Y-m-d');
 
         $users = User::where('admin_status', false)->get();
-        $attendanceRecords = AttendanceRecord::where('date', $date->format('Y-m-d'))->get();
+        $attendanceRecords = AttendanceRecord::whereDate('date', $date->format('Y-m-d'))->get();
 
         return view('admin.admin-attendance-list', compact([
             'date',
