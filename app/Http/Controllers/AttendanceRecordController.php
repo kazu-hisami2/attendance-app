@@ -60,8 +60,8 @@ class AttendanceRecordController extends Controller
                 $attendance->clock_out = $now;
                 $attendance->update([
                     'clock_out' => $now,
-                    'total_break_time' => $attendance->total_break_time,
-                    'total_time' => $attendance->total_time,
+                    'total_break_time' => $attendance->calculateTotalBreakTime(),
+                    'total_time' => $attendance->calculateTotalTime(),
                 ]);
                 break;
         }

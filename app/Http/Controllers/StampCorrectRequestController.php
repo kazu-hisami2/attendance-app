@@ -107,6 +107,6 @@ class StampCorrectRequestController extends Controller
             'total_time' => $attendance->calculateTotalTime(),
         ]);
 
-        return redirect()->route('applications.index');
+        return redirect()->route('application.index');
     }
 }

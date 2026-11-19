@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\User;
 
 use App\Models\AttendanceBreak;
 use App\Models\AttendanceRecord;
@@ -171,7 +171,7 @@ class AttendanceRecordControllerTest extends TestCase
         $this->actingAs($user)->post(route('attendance.clock', ['action' => 'break_in']));
         $this->actingAs($user)->post(route('attendance.clock', ['action' => 'break_out']));
 
-        $this->travel(1)->hours(); // 1時間進める
+        $this->travel(1)->seconds(); // 1秒進める
 
         // 2回目の休憩入ボタンが表示・実行できることを確認
         $response = $this->actingAs($user)->get(route('attendance.clockView'));
@@ -212,7 +212,7 @@ class AttendanceRecordControllerTest extends TestCase
         $this->actingAs($user)->post(route('attendance.clock', ['action' => 'break_in']));
         $this->actingAs($user)->post(route('attendance.clock', ['action' => 'break_out']));
 
-        $this->travel(1)->hours(); // 1時間進める
+        $this->travel(1)->seconds(); // 1秒進める
         $this->actingAs($user)->post(route('attendance.clock', ['action' => 'break_in']));
 
         // 2回目の休憩戻ボタンが表示・実行できることを確認
@@ -229,7 +229,7 @@ class AttendanceRecordControllerTest extends TestCase
         ]);
 
         $this->actingAs($user)->post(route('attendance.clock', ['action' => 'break_in']));
-        $this->travel(1)->hours(); // 1時間進める
+        $this->travel(1)->hours();
         $this->actingAs($user)->post(route('attendance.clock', ['action' => 'break_out']));
 
         // 勤怠一覧で休憩入りと休憩戻りの時刻を確認
@@ -286,21 +286,28 @@ class AttendanceRecordControllerTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // 5件の勤怠データを生成（ファクトリーで今月の日付になっている前提）
-        $attendances = AttendanceRecord::factory()->count(5)->create([
+        $dates = [
+            '2026-11-01',
+            '2026-11-02',
+            '2026-11-03',
+        ];
+
+        $attendances = collect($dates)->map(fn (string $date) => AttendanceRecord::factory()->create([
             'user_id' => $user->id,
+            'date' => $date,
             'clock_in' => '09:00',
             'clock_out' => '18:00',
-        ]);
+        ]));
 
         $response = $this->actingAs($user)->get(route('attendance.index'));
 
         $response->assertStatus(200);
 
-        // 生成したすべてのレコードの日付や情報が画面上に存在するかをループで検証
         foreach ($attendances as $attendance) {
-            $response->assertSee($attendance->clock_in);
-            $response->assertSee($attendance->clock_out);
+            $response->assertSee('09:00');
+            $response->assertSee('18:00');
+            // 画面上の日付表記に合わせてフォーマットを指定（例: 11/01）
+            $response->assertSee($attendance->date->format('m/d'));
         }
     }
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\User;
 
 use App\Models\Application;
 use App\Models\AttendanceRecord;
@@ -135,8 +135,14 @@ class StampCorrectRequestControllerTest extends TestCase
     public function 承認待ちにログインユーザーが行った申請が全て表示されていること(): void
     {
         $user = User::factory()->create();
-        $attendance1 = AttendanceRecord::factory()->create(['user_id' => $user->id]);
-        $attendance2 = AttendanceRecord::factory()->create(['user_id' => $user->id]);
+        $attendance1 = AttendanceRecord::factory()->create([
+            'user_id' => $user->id,
+            'date' => '2026-11-18',
+        ]);
+        $attendance2 = AttendanceRecord::factory()->create([
+            'user_id' => $user->id,
+            'date' => '2026-11-19',
+        ]);
 
         $this->actingAs($user)->post(route('attendance.submit', $attendance1->id), [
             'new_clock_in' => '10:00',
@@ -176,8 +182,14 @@ class StampCorrectRequestControllerTest extends TestCase
             'admin_status' => true,
             'email_verified_at' => now(),
         ]);
-        $attendance1 = AttendanceRecord::factory()->create(['user_id' => $user->id]);
-        $attendance2 = AttendanceRecord::factory()->create(['user_id' => $user->id]);
+        $attendance1 = AttendanceRecord::factory()->create([
+            'user_id' => $user->id,
+            'date' => '2026-11-18',
+        ]);
+        $attendance2 = AttendanceRecord::factory()->create([
+            'user_id' => $user->id,
+            'date' => '2026-11-19',
+        ]);
 
         $this->actingAs($user)->post(route('attendance.submit', $attendance1->id), [
             'new_clock_in' => '10:00',
