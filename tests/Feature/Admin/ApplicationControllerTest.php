@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class StampCorrectRequestControllerTest extends TestCase
+class ApplicationControllerTest extends TestCase
 {
     use RefreshDatabase;
 

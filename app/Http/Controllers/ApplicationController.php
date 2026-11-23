@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\AttendanceRequest;
+use App\Http\Requests\StoreApplicationRequest;
 use App\Models\Application;
 use App\Models\AttendanceRecord;
 use App\Models\ProposalBreak;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class StampCorrectRequestController extends Controller
+class ApplicationController extends Controller
 {
     public function index()
     {
@@ -27,7 +27,7 @@ class StampCorrectRequestController extends Controller
         return view('user.user-application-list', compact('user', 'formattedApplications'));
     }
 
-    public function store(AttendanceRequest $request, string $id)
+    public function store(StoreApplicationRequest $request, string $id)
     {
         $attendanceRecord = AttendanceRecord::where('user_id', Auth::id())
             ->findOrFail($id);

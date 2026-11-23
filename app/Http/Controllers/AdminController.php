@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\AttendanceRequest;
+use App\Http\Requests\UpdateAttendanceRecordRequest;
 use App\Models\AttendanceRecord;
 use App\Models\User;
 use Carbon\Carbon;
@@ -38,7 +38,7 @@ class AdminController extends Controller
         return view('admin.admin-detail', compact('attendanceRecord', 'user'));
     }
 
-    public function update(AttendanceRequest $request, string $id)
+    public function update(UpdateAttendanceRecordRequest $request, string $id)
     {
         $attendance = AttendanceRecord::findOrFail($id);
 
