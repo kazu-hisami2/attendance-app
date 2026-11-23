@@ -2,26 +2,48 @@
 
 ## 環境構築
 
-#### Docerビルド
-1. 
+#### 1. リポジトリのクローンとプロジェクトファイルへの移動
 
-2. 
-#### Laravel環境構築
-1. 
+```bash
+git clone git@github.com:kazu-hisami2/attendance-app.git
+cd attendance-app
+```
 
-2. 
+#### 2. .envの作成と編集
 
-3. 
+`cp .env.example .env`で.envファイルを作成した後、データベース接続情報が以下と一致するよう設定してください。
 
-4. 
+```env
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
 
-5. 
+MAIL_MAILER=smtp
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+```
 
-6. 
+#### 3. コンテナ起動・初期セットアップ
+
+```bash
+./vendor/bin/sail up -d
+./vendor/bin/sail composer install
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run build
+```
+
+※ 開発時にファイル変更をリアルタイム反映したい場合は npm run build の代わりに `./vendor/bin/sail npm run dev` を使用してください。
+
+※ 必要に応じてエイリアスを設定すると便利です（例：`alias sail='[ -f sail ] && bash sail || bash vendor/bin/sail'`）。
 
 ## 使用技術（実行環境）
-- PHP 8.1
-- Laravel 10.10
+- PHP 8.5
+- Laravel 10.x
 - MySQL 8.4
 
 ## ER図
@@ -33,7 +55,7 @@ erDiagram
     users ||--o{ applications : "has many"
     attendance_records ||--o{ attendance_breaks : "has many"
     attendance_records ||--o| applications : "belongs to"
-    applications ||--o{ applications : "has many"
+    applications ||--o{ proposal_breaks : "has many"
 
     users {
         bigint_unsigned id PK
@@ -42,7 +64,7 @@ erDiagram
         timestamp email_verified_at
         varchar_255 password
         varchar_100 remember_token
-        boolean is_admin
+        boolean admin_status
         timestamp created_at
         timestamp updated_at
     }
@@ -53,7 +75,7 @@ erDiagram
         date date
         time clock_in
         time clock_out
-        text comment
+        string comment
         time total_time
         time total_break_time
         timestamp created_at
@@ -74,15 +96,15 @@ erDiagram
         bigint_unsigned user_id FK
         bigint_unsigned attendance_record_id FK
         tinyint_unsigned status
-        date date
+        date new_date
         time new_clock_in
         time new_clock_out
-        text comment
+        string comment
         timestamp created_at
         timestamp updated_at
     }
 
-    applications {
+    proposal_breaks {
         bigint_unsigned id PK
         bigint_unsigned attendance_correnct_request_id FK
         time break_in

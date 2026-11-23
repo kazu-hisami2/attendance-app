@@ -5,6 +5,8 @@ namespace Database\Factories;
 use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Factories\Sequence;
+use Illuminate\Support\Carbon;
 
 /**
  * @extends Factory<AttendanceRecord>
@@ -36,5 +38,21 @@ class AttendanceRecordFactory extends Factory
             'clock_in' => '09:00',
             'clock_out' => null,
         ]);
+    }
+
+    /**
+     * 月初から勤怠記録の作成（dateのuniqueに引っかからないようにする）
+     */
+    public function fromStartOfMonth(?string $yearMonth = null): static
+    {
+        $baseDate = $yearMonth
+            ? Carbon::createFromFormat('Y-m', $yearMonth)->startOfMonth()
+            : now()->startOfMonth();
+
+        return $this->state(new Sequence(
+            fn (Sequence $sequence) => [
+                'date' => $baseDate->copy()->addDays($sequence->index)->toDateString(),
+            ]
+        ));
     }
 }
