@@ -6,12 +6,19 @@ use App\Http\Requests\StoreApplicationRequest;
 use App\Models\Application;
 use App\Models\AttendanceRecord;
 use App\Models\ProposalBreak;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ApplicationController extends Controller
 {
-    public function index()
+    /**
+     * 修正申請一覧を表示する（管理者は全件、一般ユーザーは自身の申請一覧）
+     *
+     * @return View
+     */
+    public function index(): View
     {
         $user = Auth::user();
 
@@ -27,7 +34,14 @@ class ApplicationController extends Controller
         return view('user.user-application-list', compact('user', 'formattedApplications'));
     }
 
-    public function store(StoreApplicationRequest $request, string $id)
+    /**
+     * 勤怠修正申請と提案休憩データを新規作成する
+     *
+     * @param  StoreApplicationRequest  $request
+     * @param  string  $id  対象の勤怠レコードID
+     * @return RedirectResponse
+     */
+    public function store(StoreApplicationRequest $request, string $id): RedirectResponse
     {
         $attendanceRecord = AttendanceRecord::where('user_id', Auth::id())
             ->findOrFail($id);
@@ -64,7 +78,8 @@ class ApplicationController extends Controller
         return redirect()->route('attendance.show', $id);
     }
 
-    public function show(string $id)
+
+    public function show(string $id): View
     {
         // ログインユーザー自身の申請であることを保証しつつ、関連データと一緒に取得
         $application = Application::with(['proposalBreaks', 'attendanceRecord'])
@@ -77,7 +92,13 @@ class ApplicationController extends Controller
         return view('user.user-detail', compact('data', 'user'));
     }
 
-    public function adminShow(string $id)
+    /**
+     * 管理者向けに勤怠修正申請の詳細画面を表示する
+     *
+     * @param  string  $id  申請ID
+     * @return View
+     */
+    public function adminShow(string $id): View
     {
         $application = Application::where('id', $id)->findOrFail($id);
         $user = $application->user;
@@ -85,7 +106,17 @@ class ApplicationController extends Controller
         return view('admin.admin-application-detail', compact(['application', 'user']));
     }
 
-    public function approve(Request $request, string $id)
+    /**
+     * 勤怠修正申請を承認し、勤怠記録と休憩データを更新・再計算する
+     *
+     * 申請ステータスを承認済み（2）へ更新したうえで、紐づく勤怠レコードに内容を反映し、
+     * 休憩合計時間と実働時間を再計算して保存する。
+     *
+     * @param  Request  $request
+     * @param  string  $id  申請ID
+     * @return RedirectResponse
+     */
+    public function approve(Request $request, string $id): RedirectResponse
     {
         $application = Application::findOrFail($id);
         $attendance = $application->attendanceRecord;

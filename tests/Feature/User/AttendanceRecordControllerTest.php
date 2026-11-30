@@ -286,18 +286,12 @@ class AttendanceRecordControllerTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $dates = [
-            '2026-11-01',
-            '2026-11-02',
-            '2026-11-03',
-        ];
-
-        $attendances = collect($dates)->map(fn (string $date) => AttendanceRecord::factory()->create([
-            'user_id' => $user->id,
-            'date' => $date,
-            'clock_in' => '09:00',
-            'clock_out' => '18:00',
-        ]));
+        $attendances = AttendanceRecord::factory()
+            ->count(3)
+            ->fromStartOfMonth()
+            ->create([
+                'user_id' => $user->id,
+            ]);
 
         $response = $this->actingAs($user)->get(route('attendance.index'));
 
@@ -339,7 +333,7 @@ class AttendanceRecordControllerTest extends TestCase
         ]));
 
         $response->assertStatus(200);
-        $response->assertSee(Carbon::now()->subMonth()->format('Y/n'));
+        $response->assertSee(Carbon::now()->subMonth()->format('Y/m'));
         $response->assertSee($attendance->clock_in);
         $response->assertSee($attendance->clock_out);
     }
@@ -361,7 +355,7 @@ class AttendanceRecordControllerTest extends TestCase
         ]));
 
         $response->assertStatus(200);
-        $response->assertSee(Carbon::now()->addMonth()->format('Y/n'));
+        $response->assertSee(Carbon::now()->addMonth()->format('Y/m'));
         $response->assertSee($attendance->clock_in);
         $response->assertSee($attendance->clock_out);
     }

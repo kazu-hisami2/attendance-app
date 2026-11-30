@@ -12,16 +12,28 @@ class AttendanceRecordSeeder extends Seeder
 {
     public function run(): void
     {
-        $user1 = User::where('email', 'user1@example.com')->first();
-        $user2 = User::where('email', 'user2@example.com')->first();
+        $users = User::whereIn('email', [
+            'user1@example.com',
+            'user2@example.com',
+        ])->get();
 
-        if (! $user1) {
+        if ($users->isEmpty()) {
             return;
         }
 
         $now = Carbon::now();
 
-        // 【過去5ヶ月】各月平日15日（計75日）の通常勤務（9:00-18:00）
+        foreach ($users as $user) {
+            $this->seedPastMonths($user->id, $now);
+            $this->seedCurrentMonth($user->id, $now);
+        }
+    }
+
+    /**
+     * 過去5ヶ月：各月平日15日（計75日）の通常勤務データ作成
+     */
+    private function seedPastMonths(int $userId, Carbon $now): void
+    {
         for ($i = 5; $i >= 1; $i--) {
             $monthDate = $now->copy()->subMonths($i)->startOfMonth();
             $createdCount = 0;
@@ -29,7 +41,7 @@ class AttendanceRecordSeeder extends Seeder
             while ($createdCount < 15) {
                 if (! $monthDate->isWeekend()) {
                     $this->createRecordWithBreak(
-                        $user1->id,
+                        $userId,
                         $monthDate->format('Y-m-d'),
                         '09:00:00',
                         '18:00:00',
@@ -41,8 +53,13 @@ class AttendanceRecordSeeder extends Seeder
                 $monthDate->addDay();
             }
         }
+    }
 
-        // 【当月】17日分のパターン作成 ＆ シャッフルでバラけさせる
+    /**
+     * 当月：17日分のパターン作成（ユーザーごとにシャッフル）
+     */
+    private function seedCurrentMonth(int $userId, Carbon $now): void
+    {
         $currentMonthDate = $now->copy()->startOfMonth();
         $patterns = array_merge(
             array_fill(0, 10, ['in' => '09:00:00', 'out' => '18:00:00', 'total' => '08:00:00']),
@@ -52,7 +69,7 @@ class AttendanceRecordSeeder extends Seeder
             array_fill(0, 1, ['in' => '08:00:00', 'out' => '21:00:00', 'total' => '12:00:00'])
         );
 
-        shuffle($patterns); // 日付の偏りをなくすためにシャッフル
+        shuffle($patterns);
 
         foreach ($patterns as $p) {
             while ($currentMonthDate->isWeekend()) {
@@ -60,7 +77,7 @@ class AttendanceRecordSeeder extends Seeder
             }
 
             $this->createRecordWithBreak(
-                $user1->id,
+                $userId,
                 $currentMonthDate->format('Y-m-d'),
                 $p['in'],
                 $p['out'],
@@ -70,30 +87,12 @@ class AttendanceRecordSeeder extends Seeder
 
             $currentMonthDate->addDay();
         }
-
-        // 【user2】の軽い過去データ作成
-        if ($user2) {
-            $user2Date = $now->copy()->subMonths(1)->startOfMonth();
-            for ($d = 0; $d < 10; $d++) {
-                if (! $user2Date->isWeekend()) {
-                    $this->createRecordWithBreak(
-                        $user2->id,
-                        $user2Date->format('Y-m-d'),
-                        '09:00:00',
-                        '18:00:00',
-                        '08:00:00',
-                        '01:00:00'
-                    );
-                }
-                $user2Date->addDay();
-            }
-        }
     }
 
     /**
-     * シーダー専用の作成ヘルパー（モデルを汚さない）
+     * 統計ダミーデータの作成ヘルパー
      */
-    private function createRecordWithBreak($userId, $date, $clockIn, $clockOut, $totalTime, $totalBreakTime)
+    private function createRecordWithBreak(int $userId, string $date, string $clockIn, string $clockOut, string $totalTime, string $totalBreakTime): void
     {
         $attendance = AttendanceRecord::create([
             'user_id' => $userId,

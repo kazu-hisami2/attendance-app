@@ -54,39 +54,32 @@ class StaffControllerTest extends TestCase
     /** @test */
     public function ユーザーの勤怠情報が正しく表示される(): void
     {
-        Carbon::setTestNow('2026-11-20');
-
         $admin = $this->createAdmin();
         $user = User::factory()->create([
             'name' => '山田 太郎',
-            'admin_status' => false,
         ]);
+        $firstDay = Carbon::now()->startOfMonth();
+        $secondDay = Carbon::now()->startOfMonth()->addDay();
 
-        AttendanceRecord::factory()->create([
-            'user_id' => $user->id,
-            'date' => '2026-11-01',
-            'clock_in' => '09:00:00',
-            'clock_out' => '18:00:00',
-        ]);
-        AttendanceRecord::factory()->create([
-            'user_id' => $user->id,
-            'date' => '2026-11-02',
-            'clock_in' => '09:30:00',
-            'clock_out' => '18:30:00',
-        ]);
+        AttendanceRecord::factory()
+            ->count(2)
+            ->fromStartOfMonth()
+            ->sequence(
+                ['clock_in' => '09:00:00', 'clock_out' => '18:00:00'],
+                ['clock_in' => '09:30:00', 'clock_out' => '18:30:00']
+            )
+            ->create(['user_id' => $user->id]);
 
         $response = $this->actingAs($admin)->get(route('staff.monthly', ['id' => $user->id]));
 
         $response->assertStatus(200);
         $response->assertSee($user->name);
-        $response->assertSee('11/01');
+        $response->assertSee($firstDay->format('m/d'));
         $response->assertSee('09:00');
         $response->assertSee('18:00');
-        $response->assertSee('11/02');
+        $response->assertSee($secondDay->format('m/d'));
         $response->assertSee('09:30');
         $response->assertSee('18:30');
-
-        Carbon::setTestNow();
     }
 
     /** @test */

@@ -5,18 +5,27 @@ namespace App\Http\Controllers;
 use App\Models\AttendanceRecord;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StaffController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $users = User::where('admin_status', false)->get();
 
         return view('admin.staff-list', compact(['users']));
     }
 
-    public function monthlyAttendance(Request $request, string $id)
+    /**
+     * 管理者向けに指定ユーザーの月次勤怠一覧を表示する
+     *
+     * @param  Request  $request
+     * @param  string  $id  対象ユーザーID
+     * @return View
+     */
+    public function monthlyAttendance(Request $request, string $id): View
     {
         $date = $request->has('date') ? Carbon::parse($request->query('date')) : Carbon::now();
         $startDate = $date->copy()->startOfMonth();
@@ -36,7 +45,13 @@ class StaffController extends Controller
         ));
     }
 
-    public function export(Request $request)
+    /**
+     * 指定ユーザー・対象年月の勤怠データをUTF-8 BOM付きCSVでダウンロード出力する
+     *
+     * @param  Request  $request
+     * @return StreamedResponse
+     */
+    public function export(Request $request): StreamedResponse
     {
         $userId = $request->user_id;
         $yearMonth = $request->year_month;
@@ -53,17 +68,16 @@ class StaffController extends Controller
         ];
         $temps = [];
         array_push($temps, $csvHeader);
-
-        foreach ($attendanceRecords as $attendance) {
-            $temp = [
+        $rows = $attendanceRecords->map(function ($attendance) {
+            return [
                 $attendance->date->format('m/d').'('.$attendance->date->isoFormat('ddd').')',
                 substr($attendance->clock_in, 0, 5),
                 substr($attendance->clock_out, 0, 5),
                 substr($attendance->total_break_time, 0, 5),
                 substr($attendance->total_time, 0, 5),
             ];
-            array_push($temps, $temp);
-        }
+        });
+        $temps = collect([$csvHeader])->concat($rows)->all();
 
         $filename = $user->name.'さんの'.Carbon::parse($yearMonth)->format('Y年m月').'の勤怠.csv';
 

@@ -6,11 +6,13 @@ use App\Http\Requests\UpdateAttendanceRecordRequest;
 use App\Models\AttendanceRecord;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $date = $request->has('date') ? Carbon::parse($request->query('date')) : Carbon::now();
         $previousDay = $date->copy()->subDay()->format('Y-m-d');
@@ -28,7 +30,7 @@ class AdminController extends Controller
         ]));
     }
 
-    public function edit(string $id)
+    public function edit(string $id): View
     {
         $attendance = AttendanceRecord::with(['attendanceBreaks', 'applications'])
             ->findOrFail($id);
@@ -38,7 +40,16 @@ class AdminController extends Controller
         return view('admin.admin-detail', compact('attendanceRecord', 'user'));
     }
 
-    public function update(UpdateAttendanceRecordRequest $request, string $id)
+    /**
+     * 管理者向けに勤怠記録と休憩データを更新し、合計時間を再計算する
+     *
+     * 既存休憩の更新および新規休憩の追加を行ったうえで、休憩合計時間と実働時間を再計算して保存する。
+     *
+     * @param  UpdateAttendanceRecordRequest  $request
+     * @param  string  $id  対象の勤怠レコードID
+     * @return RedirectResponse
+     */
+    public function update(UpdateAttendanceRecordRequest $request, string $id): RedirectResponse
     {
         $attendance = AttendanceRecord::findOrFail($id);
 
