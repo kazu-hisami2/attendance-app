@@ -21,9 +21,7 @@ class StaffController extends Controller
     /**
      * 管理者向けに指定ユーザーの月次勤怠一覧を表示する
      *
-     * @param  Request  $request
      * @param  string  $id  対象ユーザーID
-     * @return View
      */
     public function monthlyAttendance(Request $request, string $id): View
     {
@@ -47,9 +45,6 @@ class StaffController extends Controller
 
     /**
      * 指定ユーザー・対象年月の勤怠データをUTF-8 BOM付きCSVでダウンロード出力する
-     *
-     * @param  Request  $request
-     * @return StreamedResponse
      */
     public function export(Request $request): StreamedResponse
     {

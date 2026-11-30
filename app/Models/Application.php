@@ -72,7 +72,6 @@ class Application extends Model
      *
      * 作成日時の降順で取得し、日付フォーマットやステータスを配列化する。
      *
-     * @param  int  $userId
      * @return array<int, array<string, mixed>>
      */
     public static function getFormattedApplications(int $userId): array

@@ -42,21 +42,17 @@ class AttendanceRecord extends Model
 
     /**
      * 休憩時間の合計を秒単位で算出する
-     *
-     * @return int
      */
     public function calculateTotalBreakSeconds(): int
     {
         return $this->attendanceBreaks
             ->filter(fn ($break) => $break->break_in && $break->break_out)
             ->sum(fn ($break) => Carbon::parse($break->break_in)
-            ->diffInSeconds(Carbon::parse($break->break_out)));
+                ->diffInSeconds(Carbon::parse($break->break_out)));
     }
 
     /**
      * 休憩時間の合計を「H:i:s」形式で返す
-     *
-     * @return string
      */
     public function calculateTotalBreakTime(): string
     {
@@ -65,8 +61,6 @@ class AttendanceRecord extends Model
 
     /**
      * 休憩時間を差し引いた実働時間を「H:i:s」形式で算出する
-     *
-     * @return string
      */
     public function calculateTotalTime(): string
     {
@@ -118,7 +112,6 @@ class AttendanceRecord extends Model
      *
      * レコードが存在しない日付も枠として含め、1日〜末日まで配列化する。
      *
-     * @param  int  $userId
      * @param  Carbon  $startDate  対象月の月初日時
      * @return array<int, array<string, mixed>>
      */
@@ -135,19 +128,19 @@ class AttendanceRecord extends Model
         $formattedAttendanceRecords = [];
         $formattedAttendanceRecords = collect(CarbonPeriod::create($startDate, $endDate))
             ->map(function (Carbon $day) use ($attendanceRecords) {
-            $dateStr = $day->format('Y-m-d');
-            $record = $attendanceRecords->get($dateStr);
+                $dateStr = $day->format('Y-m-d');
+                $record = $attendanceRecords->get($dateStr);
 
-            return [
-                'id' => $record?->id,
-                'date' => $day->format('m/d').'('.$day->isoFormat('ddd').')',
-                'clock_in' => $record?->clock_in ? Carbon::parse($record->clock_in)->format('H:i') : null,
-                'clock_out' => $record?->clock_out ? Carbon::parse($record->clock_out)->format('H:i') : null,
-                'total_break_time' => $record?->total_break_time,
-                'total_time' => $record?->total_time,
-            ];
-        })
-        ->all();
+                return [
+                    'id' => $record?->id,
+                    'date' => $day->format('m/d').'('.$day->isoFormat('ddd').')',
+                    'clock_in' => $record?->clock_in ? Carbon::parse($record->clock_in)->format('H:i') : null,
+                    'clock_out' => $record?->clock_out ? Carbon::parse($record->clock_out)->format('H:i') : null,
+                    'total_break_time' => $record?->total_break_time,
+                    'total_time' => $record?->total_time,
+                ];
+            })
+            ->all();
 
         return $formattedAttendanceRecords;
     }
@@ -185,9 +178,8 @@ class AttendanceRecord extends Model
      *
      * 既存休憩はインデックス順に更新し、新規入力分は追加作成する。
      *
-     * @param  array<string, mixed>  $data     勤怠レコードの更新データ
-     * @param  array<string, mixed>  $inputs   フォーム入力値
-     * @return void
+     * @param  array<string, mixed>  $data  勤怠レコードの更新データ
+     * @param  array<string, mixed>  $inputs  フォーム入力値
      */
     public function updateWithBreaks(array $data, array $inputs): void
     {
@@ -222,12 +214,11 @@ class AttendanceRecord extends Model
         }
     }
 
-/**
+    /**
      * 過去6ヶ月の勤怠レポートデータを集計して返す
      *
      * summary（合計・平均時間）、monthlyTrend（月別推移）、anomalies（当月異常検知件数）を返す。
      *
-     * @param  int  $userId
      * @return array{
      *     summary: array{total_work_minutes: int, total_overtime_minutes: int, avg_work_minutes: int},
      *     monthlyTrend: array<int, array{month: string, work_minutes: int, overtime_minutes: int}>,

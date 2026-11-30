@@ -15,8 +15,6 @@ class ApplicationController extends Controller
 {
     /**
      * 修正申請一覧を表示する（管理者は全件、一般ユーザーは自身の申請一覧）
-     *
-     * @return View
      */
     public function index(): View
     {
@@ -37,9 +35,7 @@ class ApplicationController extends Controller
     /**
      * 勤怠修正申請と提案休憩データを新規作成する
      *
-     * @param  StoreApplicationRequest  $request
      * @param  string  $id  対象の勤怠レコードID
-     * @return RedirectResponse
      */
     public function store(StoreApplicationRequest $request, string $id): RedirectResponse
     {
@@ -78,7 +74,6 @@ class ApplicationController extends Controller
         return redirect()->route('attendance.show', $id);
     }
 
-
     public function show(string $id): View
     {
         // ログインユーザー自身の申請であることを保証しつつ、関連データと一緒に取得
@@ -96,7 +91,6 @@ class ApplicationController extends Controller
      * 管理者向けに勤怠修正申請の詳細画面を表示する
      *
      * @param  string  $id  申請ID
-     * @return View
      */
     public function adminShow(string $id): View
     {
@@ -112,9 +106,7 @@ class ApplicationController extends Controller
      * 申請ステータスを承認済み（2）へ更新したうえで、紐づく勤怠レコードに内容を反映し、
      * 休憩合計時間と実働時間を再計算して保存する。
      *
-     * @param  Request  $request
      * @param  string  $id  申請ID
-     * @return RedirectResponse
      */
     public function approve(Request $request, string $id): RedirectResponse
     {

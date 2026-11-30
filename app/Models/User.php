@@ -64,8 +64,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * 現在の勤怠ステータスを取得する
-     *
-     * @return string
      */
     public function getAttendanceStatusAttribute(): string
     {

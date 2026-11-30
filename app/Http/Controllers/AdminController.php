@@ -45,9 +45,7 @@ class AdminController extends Controller
      *
      * 既存休憩の更新および新規休憩の追加を行ったうえで、休憩合計時間と実働時間を再計算して保存する。
      *
-     * @param  UpdateAttendanceRecordRequest  $request
      * @param  string  $id  対象の勤怠レコードID
-     * @return RedirectResponse
      */
     public function update(UpdateAttendanceRecordRequest $request, string $id): RedirectResponse
     {

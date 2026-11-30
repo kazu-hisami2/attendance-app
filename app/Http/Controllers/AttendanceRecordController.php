@@ -14,8 +14,6 @@ class AttendanceRecordController extends Controller
 {
     /**
      * 打刻画面を表示する
-     *
-     * @return View
      */
     public function clockView(): View
     {
@@ -31,9 +29,6 @@ class AttendanceRecordController extends Controller
      * 打刻アクション（出勤・休憩入・休憩戻・退勤）を処理する
      *
      * 秒数を0に丸めた現在時刻で打刻を記録し、退勤時は休憩時間と実働時間を算出して保存する。
-     *
-     * @param  Request  $request
-     * @return RedirectResponse
      */
     public function clock(Request $request): RedirectResponse
     {
@@ -115,8 +110,6 @@ class AttendanceRecordController extends Controller
 
     /**
      * 過去6ヶ月の勤怠レポート画面を表示する
-     *
-     * @return View
      */
     public function report(): View
     {
