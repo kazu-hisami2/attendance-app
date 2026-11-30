@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -39,28 +40,29 @@ class AttendanceRecord extends Model
         return $this->hasMany(Application::class);
     }
 
-    // 休憩の秒数合算ヘルパー
-    public function calculateTotalBreakSeconds()
+    /**
+     * 休憩時間の合計を秒単位で算出する
+     */
+    public function calculateTotalBreakSeconds(): int
     {
-        $totalSeconds = 0;
-        foreach ($this->attendanceBreaks as $break) {
-            if ($break->break_in && $break->break_out) {
-                $totalSeconds += Carbon::parse($break->break_in)
-                    ->diffInSeconds(Carbon::parse($break->break_out));
-            }
-        }
-
-        return $totalSeconds;
+        return $this->attendanceBreaks
+            ->filter(fn ($break) => $break->break_in && $break->break_out)
+            ->sum(fn ($break) => Carbon::parse($break->break_in)
+                ->diffInSeconds(Carbon::parse($break->break_out)));
     }
 
-    // 1日の休憩時間のフォーマッタ
-    public function calculateTotalBreakTime()
+    /**
+     * 休憩時間の合計を「H:i:s」形式で返す
+     */
+    public function calculateTotalBreakTime(): string
     {
         return gmdate('H:i:s', $this->calculateTotalBreakSeconds());
     }
 
-    // 1日の勤務時間の計算ヘルパー
-    public function calculateTotalTime()
+    /**
+     * 休憩時間を差し引いた実働時間を「H:i:s」形式で算出する
+     */
+    public function calculateTotalTime(): string
     {
         if (! $this->clock_out) {
             return '00:00:00';
@@ -75,7 +77,7 @@ class AttendanceRecord extends Model
     }
 
     // 1日の休憩時間のフォーマッタ（退勤前でも動的に計算できるようにする）
-    public function getTotalBreakTimeAttribute($value)
+    public function getTotalBreakTimeAttribute($value): string
     {
         // DBにすでに保存されている（退勤済など）ならそれを返す
         if ($value) {
@@ -87,7 +89,7 @@ class AttendanceRecord extends Model
     }
 
     // 1日の勤務時間の計算（退勤前でも動的に計算できるようにする）
-    public function getTotalTimeAttribute($value)
+    public function getTotalTimeAttribute($value): string
     {
         if ($value) {
             return $value;
@@ -105,11 +107,17 @@ class AttendanceRecord extends Model
         return gmdate('H:i:s', $netSeconds);
     }
 
-    // 月次勤怠一覧配列のフォーマッタ
+    /**
+     * 指定月の日別勤怠一覧データを整形して返す
+     *
+     * レコードが存在しない日付も枠として含め、1日〜末日まで配列化する。
+     *
+     * @param  Carbon  $startDate  対象月の月初日時
+     * @return array<int, array<string, mixed>>
+     */
     public static function getMonthlyAttendanceRecords(int $userId, Carbon $startDate): array
     {
         $endDate = $startDate->copy()->endOfMonth();
-
         $attendanceRecords = self::where('user_id', $userId)
             ->whereBetween('date', [$startDate, $endDate])
             ->get()
@@ -118,36 +126,30 @@ class AttendanceRecord extends Model
             });
 
         $formattedAttendanceRecords = [];
+        $formattedAttendanceRecords = collect(CarbonPeriod::create($startDate, $endDate))
+            ->map(function (Carbon $day) use ($attendanceRecords) {
+                $dateStr = $day->format('Y-m-d');
+                $record = $attendanceRecords->get($dateStr);
 
-        for ($day = $startDate->copy(); $day->lte($endDate); $day->addDay()) {
-            $dateStr = $day->format('Y-m-d');
-
-            if (isset($attendanceRecords[$dateStr])) {
-                $record = $attendanceRecords[$dateStr];
-                $formattedAttendanceRecords[] = [
-                    'id' => $record->id,
+                return [
+                    'id' => $record?->id,
                     'date' => $day->format('m/d').'('.$day->isoFormat('ddd').')',
-                    'clock_in' => $record->clock_in ? Carbon::parse($record->clock_in)->format('H:i') : null,
-                    'clock_out' => $record->clock_out ? Carbon::parse($record->clock_out)->format('H:i') : null,
-                    'total_break_time' => $record->total_break_time,
-                    'total_time' => $record->total_time,
+                    'clock_in' => $record?->clock_in ? Carbon::parse($record->clock_in)->format('H:i') : null,
+                    'clock_out' => $record?->clock_out ? Carbon::parse($record->clock_out)->format('H:i') : null,
+                    'total_break_time' => $record?->total_break_time,
+                    'total_time' => $record?->total_time,
                 ];
-            } else {
-                $formattedAttendanceRecords[] = [
-                    'id' => null,
-                    'date' => $day->format('m/d').'('.$day->isoFormat('ddd').')',
-                    'clock_in' => null,
-                    'clock_out' => null,
-                    'total_break_time' => null,
-                    'total_time' => null,
-                ];
-            }
-        }
+            })
+            ->all();
 
         return $formattedAttendanceRecords;
     }
 
-    // 勤怠詳細情報のフォーマッタ
+    /**
+     * 勤怠詳細画面向けの表示用データを整形して返す
+     *
+     * @return array<string, mixed>
+     */
     public function getDetailData(): array
     {
         return [
@@ -171,8 +173,15 @@ class AttendanceRecord extends Model
         ];
     }
 
-    // 勤怠データと休憩データをまとめて更新・再計算する共通処理
-    public function updateWithBreaks(array $data, array $inputs)
+    /**
+     * 勤怠データと休憩データをまとめて更新する
+     *
+     * 既存休憩はインデックス順に更新し、新規入力分は追加作成する。
+     *
+     * @param  array<string, mixed>  $data  勤怠レコードの更新データ
+     * @param  array<string, mixed>  $inputs  フォーム入力値
+     */
+    public function updateWithBreaks(array $data, array $inputs): void
     {
         // 勤怠の基本情報を更新
         $this->update($data);
@@ -207,88 +216,80 @@ class AttendanceRecord extends Model
 
     /**
      * 過去6ヶ月の勤怠レポートデータを集計して返す
+     *
+     * summary（合計・平均時間）、monthlyTrend（月別推移）、anomalies（当月異常検知件数）を返す。
+     *
+     * @return array{
+     *     summary: array{total_work_minutes: int, total_overtime_minutes: int, avg_work_minutes: int},
+     *     monthlyTrend: array<int, array{month: string, work_minutes: int, overtime_minutes: int}>,
+     *     anomalies: array{late_count: int, early_leave_count: int, long_work_count: int}
+     * }
      */
     public static function getReportData(int $userId): array
     {
         $now = Carbon::now();
-        $startDate = $now->copy()->subMonths(5)->startOfMonth(); // 過去6ヶ月の開始月
+        $startDate = $now->copy()->subMonths(5)->startOfMonth();
         $endDate = $now->copy()->endOfMonth();
+        $currentMonthKey = $now->format('Y-m');
+        $standardMinutes = 480;
 
-        // 過去6ヶ月分のレコードを一括取得
+        // 1. 取得したレコードに「労働時間（分）」と「残業時間（分）」を付与
         $records = self::where('user_id', $userId)
             ->whereBetween('date', [$startDate, $endDate])
-            ->get();
+            ->get()
+            ->filter(fn ($record) => ! empty($record->total_time))
+            ->map(function ($record) use ($standardMinutes) {
+                $parts = explode(':', $record->total_time);
+                $workMinutes = ((int) ($parts[0] ?? 0) * 60) + (int) ($parts[1] ?? 0);
+                $overtimeMinutes = max(0, $workMinutes - $standardMinutes);
 
-        $totalWorkMinutes = 0;
-        $totalOvertimeMinutes = 0;
-        $totalWorkDays = 0; // 平均労働時間（日あたり）の計算用
-        $monthlyTrend = [];
+                $record->work_minutes = $workMinutes;
+                $record->overtime_minutes = $overtimeMinutes;
 
-        $lateCount = 0;
-        $earlyLeaveCount = 0;
-        $longWorkCount = 0;
-
-        // 過去6ヶ月分を古い月から順に、または直近に向かってループ
-        for ($i = 5; $i >= 0; $i--) {
-            $targetMonth = $now->copy()->subMonths($i);
-            $monthKey = $targetMonth->format('Y-m');
-            $monthLabel = $targetMonth->format('n月');
-
-            // 該当月のレコードを抽出
-            $monthRecords = $records->filter(function ($record) use ($monthKey) {
-                return Carbon::parse($record->date)->format('Y-m') === $monthKey;
+                return $record;
             });
 
-            $monthWorkMinutes = 0;
-            $monthOvertimeMinutes = 0;
+        // 2. 年月（Y-m）ごとにグループ化
+        $recordsByMonth = $records->groupBy(
+            fn ($record) => Carbon::parse($record->date)->format('Y-m')
+        );
 
-            foreach ($monthRecords as $record) {
-                if ($record->total_time) {
-                    // total_time ("H:i:s" または "H:i") を「分」に変換
-                    $parts = explode(':', $record->total_time);
-                    $hours = intval($parts[0] ?? 0);
-                    $minutes = intval($parts[1] ?? 0);
-                    $workMinutes = ($hours * 60) + $minutes;
+        // 3. 過去6ヶ月分の月別推移を作成
+        $monthlyTrend = collect(range(5, 0))
+            ->map(function (int $monthsAgo) use ($now, $recordsByMonth) {
+                $targetMonth = $now->copy()->subMonths($monthsAgo);
+                $monthKey = $targetMonth->format('Y-m');
+                $monthRecords = $recordsByMonth->get($monthKey, collect());
 
-                    $monthWorkMinutes += $workMinutes;
-                    $totalWorkMinutes += $workMinutes;
-                    $totalWorkDays++;
+                return [
+                    'month' => $targetMonth->format('n月'),
+                    'work_minutes' => (int) $monthRecords->sum('work_minutes'),
+                    'overtime_minutes' => (int) $monthRecords->sum('overtime_minutes'),
+                ];
+            })
+            ->values()
+            ->all();
 
-                    // 残業時間の計算（例：1日8時間＝480分を超える分を残業とする場合）
-                    $standardMinutes = 480;
-                    if ($workMinutes > $standardMinutes) {
-                        $overtime = $workMinutes - $standardMinutes;
-                        $monthOvertimeMinutes += $overtime;
-                        $totalOvertimeMinutes += $overtime;
-                    }
+        // 4. 全体サマリー（過去6ヶ月）
+        $totalWorkMinutes = (int) $records->sum('work_minutes');
+        $totalOvertimeMinutes = (int) $records->sum('overtime_minutes');
+        $totalWorkDays = $records->count();
+        $avgWorkMinutes = $totalWorkDays > 0 ? intdiv($totalWorkMinutes, $totalWorkDays) : 0;
 
-                    // 今月（直近月）の場合のみ異常検知をカウント
-                    if ($monthKey === $now->format('Y-m')) {
-                        // 始業 09:00 より遅い出勤
-                        if ($record->clock_in && substr($record->clock_in, 0, 5) > '09:00') {
-                            $lateCount++;
-                        }
-                        // 終業 18:00 より早い退勤
-                        if ($record->clock_out && substr($record->clock_out, 0, 5) < '18:00') {
-                            $earlyLeaveCount++;
-                        }
-                        // 長時間労働（1日10時間＝600分超）
-                        if ($workMinutes > 600) {
-                            $longWorkCount++;
-                        }
-                    }
-                }
-            }
+        // 5. 今月分の異常検知
+        $currentMonthRecords = $recordsByMonth->get($currentMonthKey, collect());
 
-            $monthlyTrend[] = [
-                'month' => $monthLabel,
-                'work_minutes' => $monthWorkMinutes,
-                'overtime_minutes' => $monthOvertimeMinutes,
-            ];
-        }
+        $lateCount = $currentMonthRecords
+            ->filter(fn ($record) => ! empty($record->clock_in) && substr($record->clock_in, 0, 5) > '09:00')
+            ->count();
 
-        // 平均労働時間 / 日（総労働時間 ÷ 出勤日数）
-        $avgWorkMinutes = $totalWorkDays > 0 ? intval($totalWorkMinutes / $totalWorkDays) : 0;
+        $earlyLeaveCount = $currentMonthRecords
+            ->filter(fn ($record) => ! empty($record->clock_out) && substr($record->clock_out, 0, 5) < '18:00')
+            ->count();
+
+        $longWorkCount = $currentMonthRecords
+            ->filter(fn ($record) => $record->work_minutes > 600)
+            ->count();
 
         return [
             'summary' => [

@@ -10,6 +10,7 @@ use App\Http\Resources\AttendanceRecordResource;
 use App\Models\AttendanceRecord;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class AttendanceRecordController extends Controller
 {
@@ -78,7 +79,7 @@ class AttendanceRecordController extends Controller
             ->setStatusCode(200);
     }
 
-    public function destroy(AttendanceRecord $attendanceRecord)
+    public function destroy(AttendanceRecord $attendanceRecord): Response
     {
         $this->authorize('delete', $attendanceRecord);
         $attendanceRecord->delete();

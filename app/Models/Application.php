@@ -50,17 +50,13 @@ class Application extends Model
         };
     }
 
-    /*
-    ** 申請日時のアクセサ
-    */
+    // 申請日時の取得
     public function getApplicationDateAttribute(): string
     {
         return $this->created_at;
     }
 
-    /*
-    ** 出退勤をH:i形式にするアクセサ
-    */
+    // 出退勤をH:i形式にするアクセサ
     public function getNewClockInAttribute($value): string
     {
         return $value ? substr($value, 0, 5) : null;
@@ -71,7 +67,13 @@ class Application extends Model
         return $value ? substr($value, 0, 5) : null;
     }
 
-    // 勤怠一覧の配列整形ヘルパー
+    /**
+     * 指定ユーザーの修正申請一覧を表示用に整形して返す
+     *
+     * 作成日時の降順で取得し、日付フォーマットやステータスを配列化する。
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public static function getFormattedApplications(int $userId): array
     {
         return self::where('user_id', $userId)
@@ -88,7 +90,13 @@ class Application extends Model
             })->toArray();
     }
 
-    // 申請詳細のフォーマッタ
+    /**
+     * 申請詳細画面向けの表示用データを整形して返す
+     *
+     * 修正予定の勤怠・休憩データに加え、承認待ち（status === 1）時は自身を返す。
+     *
+     * @return array<string, mixed>
+     */
     public function getDetailData(): array
     {
         return [

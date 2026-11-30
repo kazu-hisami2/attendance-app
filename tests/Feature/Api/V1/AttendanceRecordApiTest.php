@@ -128,7 +128,7 @@ class AttendanceRecordApiTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $response = $this->postJson('/api/v1/attendance-records', ['clock_out'=>'180000']);
+        $response = $this->postJson('/api/v1/attendance-records', ['clock_out' => '180000']);
 
         $response->assertStatus(422)->assertJsonStructure([
             'message',
@@ -138,9 +138,9 @@ class AttendanceRecordApiTest extends TestCase
                 'clock_out',
             ],
         ])
-        ->assertJsonPath('errors.date.0', '勤怠日は必須です。')
-        ->assertJsonPath('errors.clock_in.0', '出勤時刻は必須です。')
-        ->assertJsonPath('errors.clock_out.0', '退勤時刻は HH:MM:SS 形式で指定してください。');
+            ->assertJsonPath('errors.date.0', '勤怠日は必須です。')
+            ->assertJsonPath('errors.clock_in.0', '出勤時刻は必須です。')
+            ->assertJsonPath('errors.clock_out.0', '退勤時刻は HH:MM:SS 形式で指定してください。');
     }
 
     /** @test */
@@ -156,7 +156,6 @@ class AttendanceRecordApiTest extends TestCase
             'clock_out' => '18:00:00',
         ]);
 
-        // UpdateAttendanceRecordRequest のルールに合わせて調整
         $updatePayload = [
             'date' => '2026-11-20',
             'clock_in' => '09:30:00',
@@ -194,6 +193,42 @@ class AttendanceRecordApiTest extends TestCase
 
         $this->deleteJson('/api/v1/attendance-records/99999')
             ->assertStatus(404);
+    }
+
+    /** @test */
+    public function 認証済みユーザーは自分の勤怠を更新・削除できる(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $record = AttendanceRecord::factory()->create([
+            'user_id' => $user->id,
+        ]);
+        AttendanceRecord::factory()->create([
+            'user_id' => $otherUser->id,
+        ]);
+
+        $updatePayload = [
+            'date' => '2026-11-20',
+            'clock_in' => '09:30:00',
+            'clock_out' => '18:30:00',
+        ];
+
+        $this->putJson("/api/v1/attendance-records/{$record->id}", $updatePayload)
+            ->assertStatus(200);
+
+        $this->assertDatabaseHas('attendance_records', [
+            'id' => $record->id,
+            'clock_in' => '09:30:00',
+        ]);
+
+        $this->deleteJson("/api/v1/attendance-records/{$record->id}")
+            ->assertStatus(204);
+
+        $this->assertDatabaseMissing('attendance_records', [
+            'id' => $record->id,
+        ]);
     }
 
     /** @test */

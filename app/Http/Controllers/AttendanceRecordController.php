@@ -5,12 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\AttendanceBreak;
 use App\Models\AttendanceRecord;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AttendanceRecordController extends Controller
 {
-    public function clockView()
+    /**
+     * 打刻画面を表示する
+     */
+    public function clockView(): View
     {
         $user = Auth::user();
         $now = Carbon::now();
@@ -20,7 +25,12 @@ class AttendanceRecordController extends Controller
         return view('user.attendance-register', compact(['user', 'formattedDate', 'formattedTime']));
     }
 
-    public function clock(Request $request)
+    /**
+     * 打刻アクション（出勤・休憩入・休憩戻・退勤）を処理する
+     *
+     * 秒数を0に丸めた現在時刻で打刻を記録し、退勤時は休憩時間と実働時間を算出して保存する。
+     */
+    public function clock(Request $request): RedirectResponse
     {
         $user = Auth::user();
         $now = Carbon::now()->setSecond(0);
@@ -59,7 +69,6 @@ class AttendanceRecordController extends Controller
             case 'clock_out':
                 $attendance->clock_out = $now;
                 $attendance->update([
-                    'clock_out' => $now,
                     'total_break_time' => $attendance->calculateTotalBreakTime(),
                     'total_time' => $attendance->calculateTotalTime(),
                 ]);
@@ -69,7 +78,7 @@ class AttendanceRecordController extends Controller
         return redirect()->back();
     }
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $date = $request->has('date') ? Carbon::parse($request->query('date')) : Carbon::now();
         $startDate = $date->copy()->startOfMonth();
@@ -87,7 +96,7 @@ class AttendanceRecordController extends Controller
         ));
     }
 
-    public function show(string $id)
+    public function show(string $id): View
     {
         $attendanceRecord = AttendanceRecord::with(['attendanceBreaks', 'applications'])
             ->where('user_id', Auth::id())
@@ -99,7 +108,10 @@ class AttendanceRecordController extends Controller
         return view('user.user-detail', compact('data', 'user'));
     }
 
-    public function report()
+    /**
+     * 過去6ヶ月の勤怠レポート画面を表示する
+     */
+    public function report(): View
     {
         $data = AttendanceRecord::getReportData(Auth::id());
 

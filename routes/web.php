@@ -29,14 +29,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         if ($request->user()->admin_status) {
             return app()->make(AdminController::class)->edit($id);
         }
+
         return app()->make(AttendanceRecordController::class)->show($id);
     })->name('attendance.show');
     Route::post('/attendance/{id}', function (Request $request, string $id) {
         if ($request->user()->admin_status) {
             $adminRequest = app(UpdateAttendanceRecordRequest::class);
+
             return app()->make(AdminController::class)->update($adminRequest, $id);
         }
         $applicationRequest = app(StoreApplicationRequest::class);
+
         return app()->make(ApplicationController::class)->store($applicationRequest, $id);
     })->name('attendance.submit');
     Route::get('/stamp_correction_request/list', [ApplicationController::class, 'index'])->name('application.index');

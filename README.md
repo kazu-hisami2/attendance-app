@@ -54,7 +54,7 @@ erDiagram
     users ||--o{ attendance_records : "has many"
     users ||--o{ applications : "has many"
     attendance_records ||--o{ attendance_breaks : "has many"
-    attendance_records ||--o| applications : "belongs to"
+    attendance_records ||--o{ applications : "has many"
     applications ||--o{ proposal_breaks : "has many"
 
     users {
@@ -75,7 +75,7 @@ erDiagram
         date date
         time clock_in
         time clock_out
-        string comment
+        varchar_255 comment
         time total_time
         time total_break_time
         timestamp created_at
@@ -99,14 +99,14 @@ erDiagram
         date new_date
         time new_clock_in
         time new_clock_out
-        string comment
+        varchar_255 comment
         timestamp created_at
         timestamp updated_at
     }
 
     proposal_breaks {
         bigint_unsigned id PK
-        bigint_unsigned attendance_correnct_request_id FK
+        bigint_unsigned application_id FK
         time break_in
         time break_out
         timestamp created_at
@@ -118,3 +118,11 @@ erDiagram
 - 開発環境： http://localhost/ 
 - phpMyAdmin： http://localhost8080/
 - Mailpit： http://localhost8025/
+
+## シーダーで作成されるユーザーのログイン情報
+
+| 名前 | メールアドレス | パスワード |
+| :- | :- | :- |
+| ユーザー1（一般ユーザー） | `user1@example.com` | password |
+| ユーザー2（一般ユーザー） | `user2@example.com` | password |
+| ユーザー3（管理者） | `user3@example.com` | password |
